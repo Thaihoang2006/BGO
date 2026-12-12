@@ -36,6 +36,12 @@ export class SwitchGameModal {
         title: 'Undercover (Ai Là Gián Điệp?)',
         icon: '🕵️',
         desc: 'Trò chơi suy luận & tìm kẻ phản bội (3-20 người, có Khán Giả theo dõi).'
+      },
+      {
+        id: 'catan',
+        title: 'Catan 3D (Đảo Khai Phá & Mở Rộng)',
+        icon: '🏝️',
+        desc: 'Bản đồ lục giác 3D (Cổ Điển, Nhà Thám Hiểm Biển, Đại Đảo 5-6 Người, Đảo Vàng).'
       }
     ];
 

@@ -141,6 +141,35 @@ RULES_DATA["undercover"] = {
     ]
 }
 
+RULES_DATA["catan"] = {
+    "title": "Luật Chơi Catan 3D & Các Chế Độ Mở Rộng",
+    "objective": "Trở thành người đầu tiên đạt đủ số Điểm Chiến Thắng (VP) quy định (10 VP ở bản Cơ Bản / Đại Đảo, hoặc 12 VP ở bản Mở Rộng Seafarers & Đảo Vàng) ngay trong lượt của mình.",
+    "players": "2 đến 6 người chơi (2-4 người cho bản Cơ Bản / Seafarers / Đảo Vàng; 2-6 người cho bản Đại Đảo 5-6 Người).",
+    "setup": [
+        "Bản đồ lục giác 3D được tạo ngẫu nhiên với các vùng đất: Rừng (Gỗ), Đồi (Gạch), Đồng cỏ (Cừu), Cánh đồng (Lúa mì), Núi đá (Quặng), Sa mạc và Mỏ Vàng (ở chế độ mở rộng).",
+        "Giai đoạn Khởi Đầu (Rắn bò): Từng người chơi đặt Làng 1 + Đường 1 theo thứ tự thuận, sau đó đặt Làng 2 + Đường 2 theo thứ tự ngược lại.",
+        "Quy tắc khoảng cách: Ngôi Làng mới không được nằm ngay sát bất kỳ Ngôi Làng hay Thành Phố nào khác (cách ít nhất 2 đoạn đường).",
+        "Khi đặt Làng thứ 2, bạn nhận ngay 1 lá tài nguyên khởi đầu từ mỗi ô đất tiếp giáp với Làng thứ 2 đó."
+    ],
+    "gameplay": [
+        "1. Đổ Xúc Xắc: Đầu lượt bạn đổ 2 xúc xắc (hoặc dùng 1 Thẻ Phát Triển trước khi đổ). Mọi người chơi có Làng (+1 lá) hoặc Thành Phố (+2 lá) quanh ô đất trùng số đều nhận tài nguyên.",
+        "2. Số 7 & Tên Cướp (Robber): Người cầm hơn giới hạn bài (7 lá hoặc 9 lá ở bản Đại Đảo) phải bỏ một nửa. Sau đó bạn dời Cướp (hoặc Tàu Hải Tặc trong Seafarers) để phong tỏa ô và rút trộm 1 lá bài đối thủ.",
+        "3. Giao dịch (Trade): Đổi với Ngân hàng tỷ lệ 4:1 (hoặc 3:1 / 2:1 nếu sở hữu Làng ở Hải Cảng), hoặc gửi đề nghị trao đổi trực tiếp với người chơi khác.",
+        "4. Xây dựng & Thẻ Phát Triển: Đường (1 Gỗ + 1 Gạch), Thuyền (1 Gỗ + 1 Cừu - Seafarers), Làng (+1 VP: 1 Gỗ + 1 Gạch + 1 Cừu + 1 Lúa), Thành Phố (+2 VP: 2 Lúa + 3 Quặng), Thẻ Phát Triển (1 Cừu + 1 Lúa + 1 Quặng).",
+        "Mở rộng 1 - Nhà Thám Hiểm Biển (Seafarers): Có thể đóng Thuyền Buồm ra khơi, di chuyển Thuyền đầu mút mỗi lượt, khám phá Ô Sương Mù nhận tài nguyên thưởng, đãi tài nguyên từ Sông Vàng và nhận +2 VP khi đặt Làng lên Đảo Mới lần đầu!",
+        "Mở rộng 2 - Đại Đảo 5-6 Người (Big Island): Bản đồ khổng lồ 30 ô đất liền (2 Sa mạc, 11 Cảng), bộ thẻ Phát Triển 34 lá, nâng ngưỡng giữ bài chống Cướp lên 9 lá.",
+        "Mở rộng 3 - Kỷ Nguyên Vàng & Hải Cảng: Thêm ô Mỏ Vàng chọn tài nguyên tự do, danh hiệu Chúa Tể Hải Cảng (+2 VP khi đạt >= 3 điểm cảng) và luật Cướp Thân Thiện."
+    ],
+    "win_conditions": [
+        "Đủ điểm mục tiêu ngay trong lượt của mình: Làng (1 VP) + Thành Phố (2 VP) + Con Đường Dài Nhất >=5 (2 VP) + Đội Quân Lớn Nhất >=3 Hiệp sĩ (2 VP) + Chúa Tể Hải Cảng (2 VP) + Thưởng Khai Phá Đảo Mới (+2 VP/đảo) + Thẻ Điểm Chiến Thắng bí mật."
+    ],
+    "tips": [
+        "Ưu tiên đặt Làng khởi đầu ở ngã ba giáp các ô số 6 và 8 (tô đỏ) để nhận tài nguyên liên tục qua từng lượt.",
+        "Chiếm sớm các cảng 2:1 cùng loại tài nguyên thế mạnh giúp bạn xoay chuyển thế cờ cực nhanh.",
+        "Trong chế độ Seafarers, hãy ra khơi sớm để mở ô Sương Mù và giành thưởng +2 VP Khai Phá Đảo Mới trước đối thủ!"
+    ]
+}
+
 @api_bp.route("/games", methods=["GET"])
 def list_games():
     return jsonify({"games": list(Config.GAMES.values())})

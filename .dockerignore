@@ -9,3 +9,4 @@ venv/
 *.db
 bgo_*.db
 tests/
+ảnh/

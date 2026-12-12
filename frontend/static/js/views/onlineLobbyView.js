@@ -38,7 +38,8 @@ export class OnlineLobbyView {
             const view = (res.room.game_type === 'gem_kingdom' ? 'gem_kingdom_play' :
                           res.room.game_type === 'ludo' ? 'ludo_play' :
                           res.room.game_type === 'monopoly' ? 'monopoly_play' :
-                          res.room.game_type === 'undercover' ? 'undercover_play' : 'caro_play');
+                          res.room.game_type === 'undercover' ? 'undercover_play' :
+                          res.room.game_type === 'catan' ? 'catan_play' : 'caro_play');
             Router.navigate(view, { roomCode: res.room.room_code });
             return;
           }
@@ -68,7 +69,9 @@ export class OnlineLobbyView {
       'caro': 'Cờ Caro (Gomoku Freestyle 15x15 - 2 Người)',
       'gem_kingdom': 'Gem Kingdom (Splendor - 2 đến 4 Người)',
       'ludo': 'Cờ Cá Ngựa (Ludo - 2 đến 4 Người)',
-      'monopoly': 'Cờ Tỷ Phú (Property Tycoon - 2 đến 4 Người)'
+      'monopoly': 'Cờ Tỷ Phú (Property Tycoon - 2 đến 4 Người)',
+      'undercover': 'Undercover (Ai Là Gián Điệp? - 3 đến 20 Người)',
+      'catan': 'Catan 3D (Đảo Khai Phá & Mở Rộng - 2 đến 6 Người)'
     };
     const gameTitleText = gameTitles[gameId] || 'Cờ Caro (2 Người)';
 
@@ -261,7 +264,7 @@ export class OnlineLobbyView {
         <div class="lobby-header">
           <h2>Sảnh Chờ Online</h2>
           <div style="font-weight: 700; color: var(--color-sunset-orange); font-size: 1.15rem; margin-top: 0.25rem;">
-            🎮 Trò chơi: ${room.game_type === 'gem_kingdom' ? 'Gem Kingdom (Splendor)' : room.game_type === 'ludo' ? 'Cờ Cá Ngựa (Ludo)' : room.game_type === 'monopoly' ? 'Cờ Tỷ Phú (Property Tycoon)' : room.game_type === 'undercover' ? 'Undercover (Ai Là Gián Điệp?)' : 'Cờ Caro (Gomoku)'}
+            🎮 Trò chơi: ${room.game_type === 'gem_kingdom' ? 'Gem Kingdom (Splendor)' : room.game_type === 'ludo' ? 'Cờ Cá Ngựa (Ludo)' : room.game_type === 'monopoly' ? 'Cờ Tỷ Phú (Property Tycoon)' : room.game_type === 'undercover' ? 'Undercover (Ai Là Gián Điệp?)' : room.game_type === 'catan' ? 'Catan 3D (Đảo Khai Phá & Mở Rộng)' : 'Cờ Caro (Gomoku)'}
           </div>
           <p style="margin-top: 0.25rem;">Chia sẻ mã phòng hoặc link mời bên dưới cho bạn bè cùng tham gia</p>
         </div>
@@ -392,6 +395,45 @@ export class OnlineLobbyView {
                 </div>
                 <button id="btn-save-uc-settings" class="btn btn-sunset btn-sm" style="margin-top: 1rem;">
                   💾 Lưu Thiết Lập Phòng
+                </button>
+              </div>
+            ` : ''}
+
+            ${isHost && room.game_type === 'catan' ? `
+              <div class="glass-card" style="padding: 1.25rem; margin-top: 1.25rem; border: 1px solid rgba(255, 153, 102, 0.35);">
+                <h4 style="color: var(--color-sunset-orange); margin-bottom: 0.75rem; font-size: 1rem;">
+                  🏝️ Cài Đặt Bản Đồ & Chế Độ Mở Rộng Catan 3D:
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem;">
+                  <div>
+                    <label style="font-size: 0.8rem; color: var(--color-dusty-rose); display: block;">Chế độ chơi:</label>
+                    <select id="lobby-catan-mode" class="form-input" style="padding: 0.4rem; font-size: 0.85rem;">
+                      <option value="classic" ${room.settings?.mode === 'classic' || !room.settings?.mode ? 'selected' : ''}>🏝️ Cổ Điển (19 ô - 10 VP)</option>
+                      <option value="seafarers" ${room.settings?.mode === 'seafarers' ? 'selected' : ''}>⛵ Nhà Thám Hiểm Biển (Seafarers)</option>
+                      <option value="big_island" ${room.settings?.mode === 'big_island' ? 'selected' : ''}>🏔️ Đại Đảo Mở Rộng (5-6 Người)</option>
+                      <option value="harbor_gold" ${room.settings?.mode === 'harbor_gold' ? 'selected' : ''}>🪙 Kỷ Nguyên Vàng & Hải Cảng</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size: 0.8rem; color: var(--color-dusty-rose); display: block;">Mục tiêu Điểm (VP):</label>
+                    <select id="lobby-catan-vp" class="form-input" style="padding: 0.4rem; font-size: 0.85rem;">
+                      <option value="8" ${room.settings?.target_vp === 8 ? 'selected' : ''}>8 VP (Nhanh)</option>
+                      <option value="10" ${room.settings?.target_vp === 10 || !room.settings?.target_vp ? 'selected' : ''}>10 VP (Chuẩn)</option>
+                      <option value="12" ${room.settings?.target_vp === 12 ? 'selected' : ''}>12 VP (Mở rộng)</option>
+                      <option value="14" ${room.settings?.target_vp === 14 ? 'selected' : ''}>14 VP (Kịch tính)</option>
+                    </select>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;">
+                    <input type="checkbox" id="lobby-catan-friendly" ${room.settings?.friendly_robber ? 'checked' : ''}>
+                    <label for="lobby-catan-friendly" style="font-size: 0.85rem; color: var(--color-cream); cursor: pointer;">🕊️ Cướp Thân Thiện (&le;2 VP)</label>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;">
+                    <input type="checkbox" id="lobby-catan-fog" ${room.settings?.fog_islands !== false ? 'checked' : ''}>
+                    <label for="lobby-catan-fog" style="font-size: 0.85rem; color: var(--color-cream); cursor: pointer;">🌫️ Đảo Sương Mù (Seafarers)</label>
+                  </div>
+                </div>
+                <button id="btn-save-catan-settings" class="btn btn-sunset btn-sm" style="margin-top: 1rem;">
+                  💾 Lưu Thiết Lập Catan
                 </button>
               </div>
             ` : ''}
@@ -534,6 +576,26 @@ export class OnlineLobbyView {
       Toast.success('Đã lưu cấu hình Undercover!');
     });
 
+    const saveCatanSettings = (showToast = true) => {
+      const mode = document.getElementById('lobby-catan-mode')?.value || 'classic';
+      const target_vp = parseInt(document.getElementById('lobby-catan-vp')?.value, 10) || 10;
+      const friendly_robber = document.getElementById('lobby-catan-friendly')?.checked || false;
+      const fog_islands = document.getElementById('lobby-catan-fog')?.checked ?? true;
+
+      ApiService.updateSettingsSocket(room.room_code, AppState.participantToken, {
+        mode,
+        target_vp,
+        friendly_robber,
+        fog_islands
+      });
+      if (showToast) Toast.success('Đã lưu cấu hình Catan 3D!');
+    };
+
+    document.getElementById('btn-save-catan-settings')?.addEventListener('click', () => saveCatanSettings(true));
+    ['lobby-catan-mode', 'lobby-catan-vp', 'lobby-catan-friendly', 'lobby-catan-fog'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', () => saveCatanSettings(false));
+    });
+
     // In-Lobby Chat Events
     this.loadLobbyChat(room.room_code);
 
@@ -571,6 +633,7 @@ export class OnlineLobbyView {
       if (gameType === 'ludo') return 'ludo_play';
       if (gameType === 'monopoly') return 'monopoly_play';
       if (gameType === 'undercover') return 'undercover_play';
+      if (gameType === 'catan') return 'catan_play';
       return 'caro_play';
     };
 

@@ -71,6 +71,8 @@ const initApp = async () => {
         if (gt === 'gem_kingdom') view = 'gem_kingdom_play';
         else if (gt === 'ludo') view = 'ludo_play';
         else if (gt === 'monopoly') view = 'monopoly_play';
+        else if (gt === 'undercover') view = 'undercover_play';
+        else if (gt === 'catan') view = 'catan_play';
         Router.navigate(view, { roomCode: AppState.roomCode });
       } else {
         Router.navigate('online_lobby', { roomCode: AppState.roomCode });

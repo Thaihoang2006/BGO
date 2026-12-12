@@ -24,6 +24,7 @@ export class RulesView {
           <button class="rules-tab-btn ${this.activeTab === 'gem_kingdom' ? 'active' : ''}" data-tab="gem_kingdom">💎 Gem Kingdom</button>
           <button class="rules-tab-btn ${this.activeTab === 'monopoly' ? 'active' : ''}" data-tab="monopoly">🏰 Cờ Tỷ Phú</button>
           <button class="rules-tab-btn ${this.activeTab === 'undercover' ? 'active' : ''}" data-tab="undercover">🕵️ Undercover</button>
+          <button class="rules-tab-btn ${this.activeTab === 'catan' ? 'active' : ''}" data-tab="catan">🏝️ Catan 3D</button>
         </div>
 
         <div class="glass-panel" id="rules-content-box" style="padding: 2rem;">

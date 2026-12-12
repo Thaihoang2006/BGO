@@ -8,6 +8,7 @@ import { GemKingdomView } from './views/games/gemKingdomView.js';
 import { LudoGameView } from './views/games/ludoGameView.js';
 import { MonopolyGameView } from './views/games/monopolyGameView.js';
 import { UndercoverGameView } from './views/games/undercoverGameView.js';
+import { CatanGameView } from './views/games/catanGameView.js';
 import { RulesView } from './views/rulesView.js';
 
 export class Router {
@@ -25,6 +26,7 @@ export class Router {
       'ludo_play': LudoGameView,
       'monopoly_play': MonopolyGameView,
       'undercover_play': UndercoverGameView,
+      'catan_play': CatanGameView,
       'rules': RulesView
     };
     return map[viewName] || HomeView;
@@ -41,6 +43,7 @@ export class Router {
       'ludo_play': LudoGameView,
       'monopoly_play': MonopolyGameView,
       'undercover_play': UndercoverGameView,
+      'catan_play': CatanGameView,
       'rules': RulesView
     };
   }

@@ -12,7 +12,8 @@ export class GameSelectView {
       gem_kingdom: 'Gem Kingdom (Splendor)',
       monopoly: 'Cờ Tỷ Phú (Property Tycoon)',
       property_tycoon: 'Cờ Tỷ Phú (Property Tycoon)',
-      undercover: 'Undercover – Ai Là Gián Điệp?'
+      undercover: 'Undercover – Ai Là Gián Điệp?',
+      catan: 'Catan 3D (Đảo Khai Phá & Mở Rộng)'
     };
 
     container.innerHTML = `

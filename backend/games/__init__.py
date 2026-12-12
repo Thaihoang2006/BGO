@@ -5,6 +5,7 @@ from backend.games.gem_kingdom.engine import GemKingdomEngine
 from backend.games.ludo.engine import LudoEngine
 from backend.games.monopoly.engine import MonopolyEngine
 from backend.games.undercover.engine import UndercoverEngine
+from backend.games.catan.engine import CatanEngine
 
 ENGINES: Dict[str, BaseGameEngine] = {
     "caro": CaroEngine(),
@@ -12,6 +13,7 @@ ENGINES: Dict[str, BaseGameEngine] = {
     "ludo": LudoEngine(),
     "monopoly": MonopolyEngine(),
     "undercover": UndercoverEngine(),
+    "catan": CatanEngine(),
 }
 
 def get_game_engine(game_type: str) -> BaseGameEngine:
@@ -26,6 +28,7 @@ __all__ = [
     "LudoEngine",
     "MonopolyEngine",
     "UndercoverEngine",
+    "CatanEngine",
     "get_game_engine",
     "ENGINES"
 ]

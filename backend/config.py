@@ -65,7 +65,18 @@ class Config:
             "default_players": 6,
             "board_size": "3 - 20 người chơi",
             "status": "ready",
-            "badge": "Mới"
+            "badge": "Sẵn sàng"
+        },
+        "catan": {
+            "id": "catan",
+            "name": "Catan 3D (Đảo Khai Phá)",
+            "subtitle": "Bản đồ 3D lục giác + Mở rộng Seafarers, 5-6 Người & Đảo Vàng",
+            "min_players": 2,
+            "max_players": 6,
+            "default_players": 3,
+            "board_size": "Đảo lục giác 3D (19-37 ô)",
+            "status": "ready",
+            "badge": "3D Mới 🔥"
         }
     }
 

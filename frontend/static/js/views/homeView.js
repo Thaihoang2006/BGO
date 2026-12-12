@@ -143,7 +143,19 @@ export class HomeView {
         icon: '🕵️',
         players: '3 - 20 người chơi',
         board: 'Bàn suy luận & Bỏ phiếu kín',
-        badge: 'Mới ra mắt 🔥',
+        badge: 'Sẵn sàng',
+        badgeClass: 'badge-ready',
+        isReady: true
+      },
+      {
+        id: 'catan',
+        name: 'Catan 3D (Đảo Khai Phá)',
+        subtitle: 'Xây dựng vương quốc trên đảo lục giác 3D + 3 chế độ Mở Rộng',
+        desc: 'Đồ họa 3D xoay 360° sống động! Hỗ trợ bản Cổ Điển, Nhà Thám Hiểm Biển (Thuyền, Hải Tặc, Sương Mù, Đảo Vàng), Đại Đảo 5-6 Người và Kỷ Nguyên Vàng.',
+        icon: '🏝️',
+        players: '2 - 6 người chơi',
+        board: 'Bản đồ 3D 19-37 ô lục giác',
+        badge: '3D Mới 🔥',
         badgeClass: 'badge-ready',
         isReady: true
       }

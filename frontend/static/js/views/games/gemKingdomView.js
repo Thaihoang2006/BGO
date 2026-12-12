@@ -7,6 +7,43 @@ import { SwitchGameModal } from '../../components/switchGameModal.js';
 import { RematchModal } from '../../components/rematchModal.js';
 import { LeaveRoomHelper } from '../../components/leaveRoomHelper.js';
 
+const TOTAL_CHARACTER_IMAGES = 30;
+
+const GEM_SVGS = {
+  emerald: '<svg viewBox="0 0 24 24" fill="none"><polygon points="6,3 18,3 21,8 21,16 18,21 6,21 3,16 3,8" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="1.6"/><polygon points="8,7 16,7 17,17 7,17" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="1"/></svg>',
+  diamond: '<svg viewBox="0 0 24 24" fill="none"><polygon points="6,4 18,4 22,10 12,21 2,10" fill="rgba(255,255,255,0.45)" stroke="#1e293b" stroke-width="1.6"/><line x1="2" y1="10" x2="22" y2="10" stroke="#1e293b" stroke-width="1.2"/><polyline points="6,4 9,10 12,21 15,10 18,4" stroke="#1e293b" stroke-width="1.1"/></svg>',
+  sapphire: '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 20,8 20,16 12,22 4,16 4,8" fill="rgba(255,255,255,0.26)" stroke="#ffffff" stroke-width="1.6"/><polygon points="12,6 16,10 16,14 12,18 8,14 8,10" fill="rgba(255,255,255,0.22)"/></svg>',
+  onyx: '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,12 12,22 3,12" fill="rgba(255,255,255,0.2)" stroke="#e2e8f0" stroke-width="1.6"/><polygon points="12,6 17,12 12,18 7,12" fill="rgba(255,255,255,0.16)"/></svg>',
+  ruby: '<svg viewBox="0 0 24 24" fill="none"><polygon points="8,3 16,3 21,9 12,21 3,9" fill="rgba(255,255,255,0.25)" stroke="#ffffff" stroke-width="1.6"/><polygon points="9,7 15,7 17,10 12,17 7,10" fill="rgba(255,255,255,0.22)"/></svg>',
+  gold: '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 15,9 22,9.5 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9.5 9,9" fill="rgba(255,255,255,0.45)" stroke="#451a03" stroke-width="1.5"/></svg>',
+};
+
+const GEM_NAMES_VI = {
+  emerald: 'Ngọc Lục Bảo',
+  diamond: 'Kim Cương',
+  sapphire: 'Sapphire',
+  onyx: 'Mã Não',
+  ruby: 'Hồng Ngọc',
+  gold: 'Vàng',
+};
+
+function getNobleImage(nobleId) {
+  const num = parseInt(String(nobleId || '1').replace(/\D/g, ''), 10) || 1;
+  const idx = ((num - 1) % TOTAL_CHARACTER_IMAGES) + 1;
+  return `/static/assets/splendor/char_${String(idx).padStart(2, '0')}.jpg`;
+}
+
+function getCardImage(cardId) {
+  const match = String(cardId || '').match(/c(\d+)_(\d+)/i);
+  let idx = 1;
+  if (match) {
+    const lvl = parseInt(match[1], 10);
+    const num = parseInt(match[2], 10);
+    idx = (((lvl - 1) * 10 + (num - 1)) % TOTAL_CHARACTER_IMAGES) + 1;
+  }
+  return `/static/assets/splendor/char_${String(idx).padStart(2, '0')}.jpg`;
+}
+
 export class GemKingdomView {
   static currentCleanup = null;
   static gameState = null;
@@ -189,13 +226,15 @@ export class GemKingdomView {
 
     row.innerHTML = this.gameState.nobles.map(n => `
       <div class="noble-tile">
+        <img class="noble-portrait-img" src="${getNobleImage(n.id)}" alt="${n.name}" loading="lazy">
+        <div class="noble-overlay-scrim"></div>
         <div class="noble-header">
           <span class="noble-points">⭐ ${n.points}</span>
           <span class="noble-name">${n.name}</span>
         </div>
         <div class="noble-requires">
           ${Object.entries(n.requires).map(([gem, count]) => `
-            <div class="noble-req-badge gem-${gem}">${count}</div>
+            <div class="noble-req-badge gem-${gem}" title="${GEM_NAMES_VI[gem] || gem}">${count}</div>
           `).join('')}
         </div>
       </div>
@@ -225,16 +264,20 @@ export class GemKingdomView {
           <!-- 4 Cards -->
           ${cards.map(card => {
             const canAfford = canInteract && this.canPlayerAfford(activePlayer, card);
+            const imgUrl = getCardImage(card.id);
             return `
               <div class="dev-card ${canAfford ? 'can-afford' : ''}" data-action="card_click" data-card-id="${card.id}" data-level="${lvl}">
+                <img class="dev-card-art" src="${imgUrl}" alt="Thẻ ${card.id}" loading="lazy">
+                <div class="dev-card-scrim"></div>
+                ${canAfford ? '<span class="dev-card-afford-tag">✓ Đủ mua</span>' : ''}
                 <div class="dev-card-header">
                   <span class="card-prestige">${card.points > 0 ? card.points : ''}</span>
-                  <div class="card-bonus-gem gem-${card.gem}"></div>
+                  <div class="card-bonus-gem gem-${card.gem}" title="Thưởng +1 ${GEM_NAMES_VI[card.gem] || card.gem}">${GEM_SVGS[card.gem] || ''}</div>
                 </div>
 
                 <div class="dev-card-costs">
-                  ${Object.entries(card.cost || {}).map(([g, cost]) => `
-                    <div class="cost-pip gem-${g}">${cost}</div>
+                  ${Object.entries(card.cost || {}).filter(([_, cost]) => cost > 0).map(([g, cost]) => `
+                    <div class="cost-pip gem-${g}" title="${GEM_NAMES_VI[g] || g}">${cost}</div>
                   `).join('')}
                 </div>
               </div>
@@ -260,10 +303,11 @@ export class GemKingdomView {
 
       return `
         <div class="bank-token-slot">
-          <div class="gem-token gem-${g} ${isClickable ? 'clickable' : ''} ${isSelected ? 'selected' : ''}" data-gem="${g}">
-            ${g === 'gold' ? '★' : ''}
+          <div class="gem-token gem-${g} ${isClickable ? 'clickable' : ''} ${isSelected ? 'selected' : ''}" data-gem="${g}" title="${GEM_NAMES_VI[g] || g}">
+            ${GEM_SVGS[g] || ''}
           </div>
           <span class="bank-token-qty">${qty}</span>
+          <span style="font-size: 0.7rem; color: var(--color-dusty-rose);">${GEM_NAMES_VI[g]}</span>
         </div>
       `;
     }).join('');
@@ -347,9 +391,10 @@ export class GemKingdomView {
                 <div>
                   ${p.reserved_cards.map(c => `
                     <div class="reserved-card-chip" data-action="buy_reserved" data-card-id="${c.id}">
-                      <div class="card-bonus-gem gem-${c.gem}" style="width:14px; height:14px;"></div>
+                      <img class="reserved-thumb" src="${getCardImage(c.id)}" alt="">
+                      <div class="card-bonus-gem gem-${c.gem}" style="width:18px; height:18px; padding:2px;">${GEM_SVGS[c.gem] || ''}</div>
                       <span>${c.points > 0 ? c.points + '★' : '0★'}</span>
-                      <span style="font-size: 0.7rem; color: var(--color-success);">Mua</span>
+                      <span style="font-size: 0.7rem; color: var(--color-success); font-weight:700;">Mua</span>
                     </div>
                   `).join('')}
                 </div>
@@ -596,22 +641,31 @@ export class GemKingdomView {
     const canAfford = this.canPlayerAfford(activePlayer, targetCard);
     const canReserve = activePlayer.reserved_cards.length < 3;
 
+    const imgUrl = getCardImage(targetCard.id);
     const modalHtml = `
-      <div style="text-align: center; padding: 1rem 0;">
-        <div style="display: inline-flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
-          <div class="gem-token gem-${targetCard.gem}"></div>
-          <div style="text-align: left;">
-            <h3 style="color: var(--color-cream); font-size: 1.3rem;">Thẻ Tinh Luyện Cấp ${targetCard.level}</h3>
-            <span style="color: var(--color-sunset-orange); font-weight: 700;">Điểm uy tín: ⭐ ${targetCard.points}</span>
+      <div style="text-align: center; padding: 0.5rem 0;">
+        <div class="gk-modal-card-showcase">
+          <img src="${imgUrl}" alt="Thẻ ${targetCard.id}">
+          <div class="dev-card-scrim"></div>
+          <div class="dev-card-header" style="position:relative; z-index:2;">
+            <span class="card-prestige">${targetCard.points > 0 ? targetCard.points : '0'}★</span>
+            <div class="card-bonus-gem gem-${targetCard.gem}">${GEM_SVGS[targetCard.gem] || ''}</div>
           </div>
         </div>
 
-        <div style="background: rgba(25, 14, 21, 0.5); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+        <div style="margin-bottom: 1rem;">
+          <h3 style="color: var(--color-cream); font-size: 1.2rem;">Thẻ Tinh Luyện Cấp ${targetCard.level} (+1 ${GEM_NAMES_VI[targetCard.gem] || targetCard.gem})</h3>
+          <span style="color: var(--color-sunset-orange); font-weight: 700;">Điểm uy tín: ⭐ ${targetCard.points}</span>
+        </div>
+
+        <div style="background: rgba(25, 14, 21, 0.55); padding: 0.9rem; border-radius: var(--radius-md); margin-bottom: 1.25rem;">
           <span style="font-size: 0.85rem; color: var(--color-dusty-rose); display: block; margin-bottom: 0.5rem;">Chi phí mua thẻ:</span>
           <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
-            ${Object.entries(targetCard.cost || {}).map(([g, cost]) => `
-              <div class="mini-gem-chip gem-${g}">${cost} ${g.toUpperCase()}</div>
-            `).join('')}
+            ${Object.entries(targetCard.cost || {}).filter(([_, cost]) => cost > 0).map(([g, cost]) => {
+              const disc = activePlayer.bonuses?.[g] || 0;
+              const net = Math.max(0, cost - disc);
+              return `<div class="mini-gem-chip gem-${g}">${cost} ${GEM_NAMES_VI[g] || g}${disc > 0 ? ` (còn ${net})` : ''}</div>`;
+            }).join('')}
           </div>
         </div>
 

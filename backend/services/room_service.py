@@ -152,6 +152,10 @@ class RoomService:
             engine_players.sort(key=lambda x: x["player_index"])
             if game_type == "undercover":
                 initial_state = engine.create_initial_state(engine_players, options=settings_dict)
+            elif game_type == "catan":
+                catan_opts = dict(settings_dict)
+                catan_opts["is_local"] = True
+                initial_state = engine.create_initial_state(engine_players, options=catan_opts)
             else:
                 initial_state = engine.create_initial_state(engine_players)
             state_json = json.dumps(initial_state, ensure_ascii=False)
@@ -283,6 +287,10 @@ class RoomService:
 
         if room.game_type == "undercover":
             initial_state = engine.create_initial_state(engine_players, options=room.settings)
+        elif room.game_type == "catan":
+            catan_opts = dict(room.settings)
+            catan_opts["is_local"] = bool(room.is_local)
+            initial_state = engine.create_initial_state(engine_players, options=catan_opts)
         else:
             initial_state = engine.create_initial_state(engine_players)
         state_json = json.dumps(initial_state, ensure_ascii=False)
@@ -429,6 +437,10 @@ class RoomService:
 
         if room.game_type == "undercover":
             initial_state = engine.create_initial_state(engine_players, options=room.settings)
+        elif room.game_type == "catan":
+            catan_opts = dict(room.settings)
+            catan_opts["is_local"] = bool(room.is_local)
+            initial_state = engine.create_initial_state(engine_players, options=catan_opts)
         else:
             initial_state = engine.create_initial_state(engine_players)
         initial_state["session_scores"] = room.session_scores
