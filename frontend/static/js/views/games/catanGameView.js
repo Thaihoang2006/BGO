@@ -175,6 +175,12 @@ export class CatanGameView {
             <div class="catan-log-list" id="catan-log-list"></div>
           </div>
 
+          <!-- Floating Bottom-Left Vertical Resource Column (dautri.com layout) -->
+          <div class="catan-left-resources-wrap">
+            <div class="catan-dev-popover" id="catan-dev-popover"></div>
+            <div class="catan-resources-bar" id="catan-resources-bar"></div>
+          </div>
+
           <!-- Floating Bottom-Center Prompt + Click/Drag-to-Throw Dice Tray -->
           <div class="catan-dice-tray-wrap">
             <div class="catan-stage-prompt" id="catan-stage-prompt">
@@ -190,13 +196,11 @@ export class CatanGameView {
           </div>
         </div>
 
-        <!-- Unified Bottom Dock: Actions (Xây Dựng | Đổi Bài | Hết Lượt) ABOVE Current Resources -->
+        <!-- Unified Bottom Dock: Actions (Xây Dựng | Đổi Bài | Hết Lượt) pinned in viewport -->
         <div class="catan-bottom-bar-wrap">
           <div class="catan-build-popover" id="catan-build-popover"></div>
-          <div class="catan-dev-popover" id="catan-dev-popover"></div>
           <div class="glass-panel catan-bottom-dock">
             <div class="catan-dautri-bar" id="catan-dautri-bar"></div>
-            <div class="catan-resources-bar" id="catan-resources-bar"></div>
           </div>
         </div>
       </div>
@@ -544,7 +548,7 @@ export class CatanGameView {
     const devCount = myPlayer ? (myPlayer.dev_count || 0) : 0;
     html += `
       <button class="catan-dev-trigger-btn" id="btn-catan-toggle-dev" title="Xem và sử dụng Thẻ Phát Triển">
-        <span>🃏 Thẻ PT</span>
+        <span>🃏 <span class="catan-v-res-label">Thẻ PT</span></span>
         <strong>${devCount}</strong>
       </button>
     `;

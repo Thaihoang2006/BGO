@@ -1,19 +1,24 @@
-/* Catan 3D – Clean Full-Viewport Tabletop Layout */
+/* Catan 3D – Clean Full-Viewport Tabletop Layout (Fits 100% in 1 screen like dautri.com) */
+.app-container:has(.catan-container) {
+  padding: 0.45rem 1rem 0.45rem;
+  min-height: auto;
+}
+
 .catan-container {
   max-width: 1380px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  height: calc(100vh - 96px);
-  min-height: 580px;
+  gap: 0.35rem;
+  height: calc(100dvh - 94px);
+  min-height: 410px;
 }
 
 .catan-container.expanded {
   position: fixed;
   inset: 10px;
   max-width: none;
-  height: calc(100vh - 20px);
+  height: calc(100dvh - 20px);
   z-index: 900;
   background: rgba(9, 19, 29, 0.96);
   padding: 0.5rem;
@@ -21,11 +26,11 @@
 }
 
 .catan-slim-header {
-  padding: 0.42rem 0.85rem !important;
+  padding: 0.34rem 0.78rem !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem;
   flex-wrap: wrap;
   flex-shrink: 0;
 }
@@ -146,7 +151,7 @@
 .catan-stage-wrapper {
   position: relative;
   flex: 1 1 auto;
-  min-height: 280px;
+  min-height: 220px;
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1.5px solid rgba(255, 225, 186, 0.2);
@@ -155,14 +160,74 @@
 }
 
 @media (max-width: 768px) {
+  body:has(.catan-container) .app-header {
+    padding: 0.3rem 0.65rem;
+  }
+  body:has(.catan-container) .header-container {
+    gap: 0.4rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  body:has(.catan-container) .brand-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 0.95rem;
+  }
+  body:has(.catan-container) .brand-text h1 {
+    font-size: 1rem;
+  }
+  body:has(.catan-container) .brand-text span {
+    display: none;
+  }
+  body:has(.catan-container) .nav-links {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  body:has(.catan-container) .nav-link-btn {
+    padding: 0.25rem 0.45rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+  body:has(.catan-container) .header-container,
+  .catan-slim-header,
+  .catan-top-players {
+    scrollbar-width: none;
+  }
+  body:has(.catan-container) .header-container::-webkit-scrollbar,
+  .catan-slim-header::-webkit-scrollbar,
+  .catan-top-players::-webkit-scrollbar {
+    display: none;
+  }
+  .app-container:has(.catan-container) {
+    padding: 0.2rem 0.45rem 0.25rem;
+  }
   .catan-container {
-    height: auto;
-    min-height: 0;
+    height: calc(100dvh - 86px);
+    min-height: 360px;
+    gap: 0.24rem;
+  }
+  .catan-slim-header {
+    padding: 0.28rem 0.5rem !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .catan-slim-header .match-room-info,
+  .catan-slim-header .match-controls {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .catan-top-players {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.3rem;
+  }
+  .catan-player-card {
+    flex: 1 0 92px;
+    padding: 0.26rem 0.42rem;
   }
   .catan-stage-wrapper {
-    min-height: 360px;
-    height: 52vh;
-    flex: none;
+    min-height: 200px;
   }
 }
 
@@ -224,36 +289,46 @@
   display: flex;
 }
 
-/* Horizontal Resource Pills & Dev Card Trigger inside Bottom Dock */
+/* Floating Bottom-Left Vertical Resource Column inside 3D Stage (dautri.com inspired!) */
+.catan-left-resources-wrap {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: auto;
+}
+
 .catan-resources-bar {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  padding-top: 0.45rem;
-  border-top: 1px solid rgba(255, 225, 186, 0.12);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.28rem;
 }
 
 .catan-v-res-pill {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem;
-  min-width: 76px;
-  padding: 0.28rem 0.6rem;
+  gap: 0.5rem;
+  min-width: 96px;
+  padding: 0.26rem 0.56rem;
   border-radius: 9px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: var(--color-cream);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
   transition: transform 0.15s, border-color 0.15s;
 }
 
 .catan-v-res-pill:hover {
-  transform: translateY(-2px);
+  transform: translateX(3px);
   border-color: var(--color-sunset-orange);
 }
 
@@ -264,45 +339,61 @@
 .catan-v-res-pill.res-ore   { border-left: 3.5px solid #94a3b8; }
 
 .catan-dev-trigger-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem;
-  padding: 0.28rem 0.65rem;
+  gap: 0.5rem;
+  min-width: 96px;
+  padding: 0.28rem 0.56rem;
   border-radius: 9px;
-  background: linear-gradient(135deg, rgba(109, 40, 217, 0.88), rgba(76, 29, 149, 0.88));
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.9), rgba(76, 29, 149, 0.9));
+  backdrop-filter: blur(8px);
   border: 1px solid #c4b5fd;
   color: #f5f3ff;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(109, 40, 217, 0.35);
+  box-shadow: 0 3px 12px rgba(109, 40, 217, 0.42);
   transition: transform 0.15s;
 }
 
 .catan-dev-trigger-btn:hover {
-  transform: translateY(-2px);
+  transform: translateX(3px);
 }
 
-@media (max-width: 600px) {
-  .catan-v-res-pill {
-    min-width: 56px;
-    padding: 0.22rem 0.45rem;
+@media (max-width: 640px) {
+  .catan-left-resources-wrap {
+    left: 7px;
+    bottom: 8px;
+  }
+  .catan-v-res-pill,
+  .catan-dev-trigger-btn {
+    min-width: 48px;
+    padding: 0.2rem 0.42rem;
     font-size: 0.74rem;
+    gap: 0.28rem;
   }
   .catan-v-res-label {
     display: none;
   }
+  .catan-dice-tray-wrap {
+    left: calc(50% + 26px);
+    max-width: calc(100% - 72px);
+  }
+  .catan-stage-prompt {
+    font-size: 0.72rem;
+    padding: 0.26rem 0.65rem;
+    max-width: 100%;
+  }
 }
 
-/* Floating Dev Card Popover above Bottom Dock */
+/* Floating Dev Card Popover beside Left Resources Column */
 .catan-dev-popover {
   position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 310px;
-  max-width: calc(100vw - 24px);
+  bottom: 0;
+  left: calc(100% + 10px);
+  width: 300px;
+  max-width: calc(100vw - 90px);
   background: rgba(15, 23, 42, 0.96);
   backdrop-filter: blur(14px);
   border: 1.5px solid #a78bfa;
@@ -317,6 +408,14 @@
 
 .catan-dev-popover.open {
   display: flex;
+}
+
+@media (max-width: 640px) {
+  .catan-dev-popover {
+    left: 0;
+    bottom: calc(100% + 8px);
+    max-width: calc(100vw - 24px);
+  }
 }
 
 .catan-dev-item-row {
@@ -517,32 +616,34 @@
   line-height: 1.3;
 }
 
-/* Unified Bottom Dock: Actions (Xây Dựng | Đổi Bài | Hết Lượt) ABOVE Resources */
+/* Unified Bottom Dock: Actions (Xây Dựng | Đổi Bài | Hết Lượt) always visible on screen */
 .catan-bottom-bar-wrap {
   position: relative;
   flex-shrink: 0;
 }
 
 .catan-bottom-dock {
-  padding: 0.55rem 0.85rem !important;
+  padding: 0.42rem 0.75rem !important;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.35rem;
 }
 
 .catan-dautri-bar {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
+  gap: 0.55rem;
+  flex-wrap: nowrap;
 }
 
 .catan-primary-dock-btn {
-  min-width: 128px;
-  padding: 0.5rem 1.05rem;
+  flex: 1 1 0;
+  max-width: 190px;
+  min-width: 92px;
+  padding: 0.46rem 0.8rem;
   border-radius: 10px;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 800;
   border: 1.5px solid rgba(255, 225, 186, 0.22);
   background: rgba(45, 28, 40, 0.85);
@@ -551,7 +652,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
+  white-space: nowrap;
   transition: all 0.16s ease;
 }
 
