@@ -1,38 +1,53 @@
-/* Catan 3D – Full-Viewport Tabletop Layout (inspired by dautri.com + 3D WebGL) */
+/* Catan 3D – Clean Full-Viewport Tabletop Layout */
 .catan-container {
   max-width: 1380px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.45rem;
+  height: calc(100vh - 96px);
+  min-height: 580px;
+}
+
+.catan-container.expanded {
+  position: fixed;
+  inset: 10px;
+  max-width: none;
+  height: calc(100vh - 20px);
+  z-index: 900;
+  background: rgba(9, 19, 29, 0.96);
+  padding: 0.5rem;
+  border-radius: var(--radius-lg);
 }
 
 .catan-slim-header {
-  padding: 0.55rem 0.9rem !important;
+  padding: 0.42rem 0.85rem !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 /* Horizontal Top Player HUD (2-6 players) */
 .catan-top-players {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 0.55rem;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.45rem;
+  flex-shrink: 0;
 }
 
 .catan-player-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem 0.7rem;
-  border-radius: 12px;
-  background: rgba(25, 16, 28, 0.78);
+  gap: 0.18rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(25, 16, 28, 0.72);
   backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(255, 225, 186, 0.14);
+  border: 1.5px solid rgba(255, 225, 186, 0.12);
   transition: all 0.2s ease;
 }
 
@@ -130,26 +145,24 @@
 /* Giant Full-Width 3D Map Viewport */
 .catan-stage-wrapper {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 280px;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1.5px solid rgba(255, 225, 186, 0.22);
+  border: 1.5px solid rgba(255, 225, 186, 0.2);
   background: radial-gradient(circle at center, #0e2438 0%, #09131d 100%);
-  min-height: 410px;
-  height: calc(100vh - 315px);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
-}
-
-.catan-stage-wrapper.expanded {
-  position: fixed;
-  inset: 10px;
-  height: calc(100vh - 20px);
-  z-index: 900;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 @media (max-width: 768px) {
+  .catan-container {
+    height: auto;
+    min-height: 0;
+  }
   .catan-stage-wrapper {
-    min-height: 430px;
-    height: 62vh;
+    min-height: 360px;
+    height: 52vh;
+    flex: none;
   }
 }
 
@@ -211,29 +224,27 @@
   display: flex;
 }
 
-/* Floating Left Resource + Purple Dev Card Dock (dautri.com inspired!) */
-.catan-floating-hand {
-  position: absolute;
-  left: 12px;
-  bottom: 14px;
+/* Horizontal Resource Pills & Dev Card Trigger inside Bottom Dock */
+.catan-resources-bar {
   display: flex;
-  flex-direction: column;
-  gap: 0.32rem;
-  z-index: 18;
-  pointer-events: auto;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(255, 225, 186, 0.12);
 }
 
 .catan-v-res-pill {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  min-width: 82px;
-  padding: 0.28rem 0.55rem;
+  gap: 0.45rem;
+  min-width: 76px;
+  padding: 0.28rem 0.6rem;
   border-radius: 9px;
-  background: rgba(15, 23, 42, 0.84);
-  backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--color-cream);
   font-size: 0.8rem;
   font-weight: 800;
@@ -242,31 +253,30 @@
 }
 
 .catan-v-res-pill:hover {
-  transform: translateX(3px);
+  transform: translateY(-2px);
   border-color: var(--color-sunset-orange);
 }
 
-.catan-v-res-pill.res-wood  { border-left: 4px solid #22c55e; }
-.catan-v-res-pill.res-brick { border-left: 4px solid #ea580c; }
-.catan-v-res-pill.res-sheep { border-left: 4px solid #a3e635; }
-.catan-v-res-pill.res-wheat { border-left: 4px solid #facc15; }
-.catan-v-res-pill.res-ore   { border-left: 4px solid #94a3b8; }
+.catan-v-res-pill.res-wood  { border-left: 3.5px solid #22c55e; }
+.catan-v-res-pill.res-brick { border-left: 3.5px solid #ea580c; }
+.catan-v-res-pill.res-sheep { border-left: 3.5px solid #a3e635; }
+.catan-v-res-pill.res-wheat { border-left: 3.5px solid #facc15; }
+.catan-v-res-pill.res-ore   { border-left: 3.5px solid #94a3b8; }
 
 .catan-dev-trigger-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.45rem;
-  margin-top: 0.2rem;
-  padding: 0.38rem 0.6rem;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(109, 40, 217, 0.92), rgba(76, 29, 149, 0.92));
-  border: 1.5px solid #c4b5fd;
+  padding: 0.28rem 0.65rem;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.88), rgba(76, 29, 149, 0.88));
+  border: 1px solid #c4b5fd;
   color: #f5f3ff;
   font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(109, 40, 217, 0.45);
+  box-shadow: 0 2px 10px rgba(109, 40, 217, 0.35);
   transition: transform 0.15s;
 }
 
@@ -275,33 +285,30 @@
 }
 
 @media (max-width: 600px) {
-  .catan-floating-hand {
-    left: 8px;
-    bottom: 10px;
-  }
   .catan-v-res-pill {
-    min-width: 64px;
-    padding: 0.2rem 0.4rem;
-    font-size: 0.72rem;
+    min-width: 56px;
+    padding: 0.22rem 0.45rem;
+    font-size: 0.74rem;
   }
   .catan-v-res-label {
     display: none;
   }
 }
 
-/* Floating Dev Card Fan Popover */
+/* Floating Dev Card Popover above Bottom Dock */
 .catan-dev-popover {
   position: absolute;
-  left: 108px;
-  bottom: 14px;
-  width: 280px;
-  max-width: calc(100vw - 135px);
-  background: rgba(15, 23, 42, 0.95);
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 310px;
+  max-width: calc(100vw - 24px);
+  background: rgba(15, 23, 42, 0.96);
   backdrop-filter: blur(14px);
   border: 1.5px solid #a78bfa;
   border-radius: 14px;
   padding: 0.75rem;
-  z-index: 25;
+  z-index: 40;
   display: none;
   flex-direction: column;
   gap: 0.45rem;
@@ -342,17 +349,37 @@
   backdrop-filter: blur(10px);
   border: 1.5px solid rgba(255, 153, 102, 0.7);
   color: #fef3c7;
-  padding: 0.36rem 0.85rem;
+  padding: 0.34rem 0.85rem;
   border-radius: 99px;
   font-size: 0.8rem;
   font-weight: 700;
   text-align: center;
-  max-width: 72vw;
+  max-width: 78vw;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
   pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.catan-stage-prompt.urgent {
+  border-color: #f87171;
+  background: rgba(127, 29, 29, 0.9);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+}
+
+.catan-prompt-action-btn {
+  background: #facc15;
+  color: #1c1917;
+  border: none;
+  border-radius: 99px;
+  padding: 0.18rem 0.6rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 .catan-dice-tray {
@@ -490,25 +517,32 @@
   line-height: 1.3;
 }
 
-/* Unified Bottom Action Bar (dautri.com Style) */
+/* Unified Bottom Dock: Actions (Xây Dựng | Đổi Bài | Hết Lượt) ABOVE Resources */
 .catan-bottom-bar-wrap {
   position: relative;
+  flex-shrink: 0;
+}
+
+.catan-bottom-dock {
+  padding: 0.55rem 0.85rem !important;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 
 .catan-dautri-bar {
-  padding: 0.65rem 1rem !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
 .catan-primary-dock-btn {
-  min-width: 135px;
-  padding: 0.65rem 1.25rem;
-  border-radius: 12px;
-  font-size: 0.92rem;
+  min-width: 128px;
+  padding: 0.5rem 1.05rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
   font-weight: 800;
   border: 1.5px solid rgba(255, 225, 186, 0.22);
   background: rgba(45, 28, 40, 0.85);
@@ -517,7 +551,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   transition: all 0.16s ease;
 }
 

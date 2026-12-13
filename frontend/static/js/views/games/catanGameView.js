@@ -122,12 +122,12 @@ export class CatanGameView {
     const targetVp = this.gameState?.settings?.target_vp || 10;
 
     container.innerHTML = `
-      <div class="catan-container">
+      <div class="catan-container" id="catan-container">
         <!-- Slim Header -->
         <div class="glass-panel catan-slim-header">
           <div class="match-room-info">
             <span class="match-game-title">🏝️ ${modeName}</span>
-            <span class="match-mode-badge">${this.isLocal ? '💻 Local (1 Máy)' : `🌐 Phòng: ${roomCode}`}</span>
+            <span class="match-mode-badge">${this.isLocal ? '💻 Local' : `🌐 ${roomCode}`}</span>
             <span class="match-mode-badge">🏆 ${targetVp} VP</span>
           </div>
 
@@ -140,7 +140,7 @@ export class CatanGameView {
           </div>
         </div>
 
-        <!-- Horizontal Top Player Cards (dautri.com style, with inline Steal buttons!) -->
+        <!-- Horizontal Top Player Cards -->
         <div class="catan-top-players" id="catan-top-players"></div>
 
         <!-- Online Trade Offer Banner -->
@@ -150,19 +150,19 @@ export class CatanGameView {
         <div class="catan-stage-wrapper" id="catan-stage-wrapper">
           <div class="catan-3d-canvas-host" id="catan-3d-host"></div>
 
-          <!-- Top-Left Pirate Toggle & Top-Right Camera Preset Bar -->
+          <!-- Top-Left Pirate Toggle & Top-Right Compact Camera Preset Bar -->
           <div class="catan-top-overlay">
             <div class="catan-piece-toggle" id="catan-piece-toggle">
-              <button class="catan-cam-btn" id="btn-pick-robber" style="border-color: var(--color-sunset-orange);">🥷 Dời Cướp (Đất)</button>
-              <button class="catan-cam-btn" id="btn-pick-pirate">🏴‍☠️ Dời Hải Tặc (Biển)</button>
+              <button class="catan-cam-btn" id="btn-pick-robber" style="border-color: var(--color-sunset-orange);">🥷 Dời Cướp</button>
+              <button class="catan-cam-btn" id="btn-pick-pirate">🏴‍☠️ Dời Hải Tặc</button>
             </div>
 
             <div class="catan-cam-bar">
               <button class="catan-cam-btn" id="btn-cam-left" title="Xoay trái">⟲</button>
               <button class="catan-cam-btn" id="btn-cam-right" title="Xoay phải">⟳</button>
-              <button class="catan-cam-btn" id="btn-cam-top" title="Nhìn từ trên xuống">📐 Trên Cao</button>
-              <button class="catan-cam-btn" id="btn-cam-reset" title="Góc nghiêng 3D mặc định">🏝️ Góc 3D</button>
-              <button class="catan-cam-btn" id="btn-cam-expand" title="Phóng to / Thu gọn bàn cờ">⛶ Phóng To</button>
+              <button class="catan-cam-btn" id="btn-cam-top" title="Nhìn từ trên xuống">📐</button>
+              <button class="catan-cam-btn" id="btn-cam-reset" title="Góc nghiêng 3D mặc định">🏝️</button>
+              <button class="catan-cam-btn" id="btn-cam-expand" title="Phóng to / Thu gọn">⛶</button>
             </div>
           </div>
 
@@ -175,16 +175,11 @@ export class CatanGameView {
             <div class="catan-log-list" id="catan-log-list"></div>
           </div>
 
-          <!-- Floating Bottom-Left Vertical Resource & Dev Card Dock (dautri.com inspired!) -->
-          <div class="catan-floating-hand" id="catan-floating-hand"></div>
-
-          <!-- Floating Dev Card Popover -->
-          <div class="catan-dev-popover" id="catan-dev-popover"></div>
-
           <!-- Floating Bottom-Center Prompt + Click/Drag-to-Throw Dice Tray -->
           <div class="catan-dice-tray-wrap">
             <div class="catan-stage-prompt" id="catan-stage-prompt">
               <span id="catan-stage-prompt-text">Đang tải bàn 3D...</span>
+              <button class="catan-prompt-action-btn" id="btn-catan-reopen-modal" style="display:none;">📦 Mở bảng chọn</button>
             </div>
 
             <div class="catan-dice-tray" id="catan-dice-tray" title="Chạm hoặc kéo ném xúc xắc để đổ">
@@ -195,10 +190,14 @@ export class CatanGameView {
           </div>
         </div>
 
-        <!-- Unified Bottom Bar: Xây Dựng | Đổi Bài | Hết Lượt (dautri.com Style) -->
+        <!-- Unified Bottom Dock: Actions (Xây Dựng | Đổi Bài | Hết Lượt) ABOVE Current Resources -->
         <div class="catan-bottom-bar-wrap">
           <div class="catan-build-popover" id="catan-build-popover"></div>
-          <div class="glass-panel catan-dautri-bar" id="catan-dautri-bar"></div>
+          <div class="catan-dev-popover" id="catan-dev-popover"></div>
+          <div class="glass-panel catan-bottom-dock">
+            <div class="catan-dautri-bar" id="catan-dautri-bar"></div>
+            <div class="catan-resources-bar" id="catan-resources-bar"></div>
+          </div>
         </div>
       </div>
     `;
@@ -421,7 +420,11 @@ export class CatanGameView {
     if (rollSig && rollSig !== this.lastRolledSignature) {
       this.lastRolledSignature = rollSig;
       if (this.board3d) {
-        this.board3d.rollDice3D(s.last_dice.d1, s.last_dice.d2);
+        try {
+          this.board3d.rollDice3D(s.last_dice.d1, s.last_dice.d2);
+        } catch (err) {
+          console.error('rollDice3D error:', err);
+        }
       }
       if (s.last_dice.total === 7) {
         Toast.warning('🏴‍☠️ Đổ ra SỐ 7! Tên Cướp thức giấc!');
@@ -432,7 +435,11 @@ export class CatanGameView {
 
     // Sync 3D Scene
     if (this.board3d) {
-      this.board3d.syncState(s);
+      try {
+        this.board3d.syncState(s);
+      } catch (err) {
+        console.error('syncState error:', err);
+      }
     }
 
     // Victory check
@@ -460,14 +467,12 @@ export class CatanGameView {
       logDrawer.classList.toggle('open', this.logDrawerOpen);
     }
 
-    // 4. Render Floating Left Vertical Resource + Purple Dev Card Dock
-    this.renderFloatingLeftDock(myPlayer, isMine);
+    // 4. Render Interactive Center Dice Tray + Contextual Prompt
+    this.renderCenterDiceAndPrompt(s, isMine, myIdx);
 
-    // 5. Render Interactive Center Dice Tray + Contextual Prompt
-    this.renderCenterDiceAndPrompt(s, isMine);
-
-    // 6. Render Streamlined Bottom Bar ("Xây Dựng" / "Hủy", "Đổi Bài", "Hết Lượt") + Build Popover
+    // 5. Render Unified Bottom Dock: Actions (Xây Dựng | Đổi Bài | Hết Lượt) ABOVE Current Resources
     this.renderBottomActionBar(myPlayer, isMine);
+    this.renderResourcesBar(myPlayer, isMine);
 
     // 7. Update 3D Hologram Targets
     this.update3DInteractionOverlay(isMine, myIdx);
@@ -521,10 +526,10 @@ export class CatanGameView {
     }).join('');
   }
 
-  static renderFloatingLeftDock(myPlayer, isMine) {
-    const dockEl = document.getElementById('catan-floating-hand');
+  static renderResourcesBar(myPlayer, isMine) {
+    const resBar = document.getElementById('catan-resources-bar');
     const devPop = document.getElementById('catan-dev-popover');
-    if (!dockEl || !devPop) return;
+    if (!resBar || !devPop) return;
 
     const s = this.gameState;
     const resSource = myPlayer || s.players[0];
@@ -543,7 +548,7 @@ export class CatanGameView {
         <strong>${devCount}</strong>
       </button>
     `;
-    dockEl.innerHTML = html;
+    resBar.innerHTML = html;
 
     // Render Floating Dev Card Popover
     devPop.classList.toggle('open', Boolean(this.devMenuOpen && myPlayer));
@@ -599,12 +604,14 @@ export class CatanGameView {
     }
   }
 
-  static renderCenterDiceAndPrompt(s, isMine) {
+  static renderCenterDiceAndPrompt(s, isMine, myIdx) {
     const tray = document.getElementById('catan-dice-tray');
     const die1El = document.getElementById('catan-tray-die-1');
     const die2El = document.getElementById('catan-tray-die-2');
     const totEl = document.getElementById('catan-tray-total');
+    const promptEl = document.getElementById('catan-stage-prompt');
     const promptTxtEl = document.getElementById('catan-stage-prompt-text');
+    const reopenBtn = document.getElementById('btn-catan-reopen-modal');
 
     if (!tray || !die1El || !die2El || !totEl || !promptTxtEl) return;
 
@@ -623,6 +630,15 @@ export class CatanGameView {
       die2El.innerHTML = renderDiePipsHtml(null);
       totEl.textContent = isRollReady ? '🎲 ĐỔ!' : '';
       totEl.classList.remove('is-seven');
+    }
+
+    const needDiscardSelf = phase === 'discard' && myIdx !== null && myIdx !== undefined && Boolean(s.pending_discards?.[String(myIdx)]);
+    const needGoldSelf = phase === 'gold_pick' && s.pending_gold_picks?.[0]?.player_index === myIdx;
+    if (reopenBtn) {
+      reopenBtn.style.display = (needDiscardSelf || needGoldSelf) ? 'inline-flex' : 'none';
+    }
+    if (promptEl) {
+      promptEl.classList.toggle('urgent', Boolean((isMine && (phase === 'robber_move' || phase === 'robber_steal')) || needDiscardSelf || needGoldSelf));
     }
 
     const currP = s.players.find(p => p.player_index === s.current_player) || {};
@@ -1368,10 +1384,17 @@ export class CatanGameView {
     document.getElementById('btn-cam-top')?.addEventListener('click', () => this.board3d?.setCameraPreset('top'));
     document.getElementById('btn-cam-reset')?.addEventListener('click', () => this.board3d?.setCameraPreset('reset'));
     document.getElementById('btn-cam-expand')?.addEventListener('click', (e) => {
-      const wrap = document.getElementById('catan-stage-wrapper');
+      const wrap = document.getElementById('catan-container');
       wrap?.classList.toggle('expanded');
-      e.target.textContent = wrap?.classList.contains('expanded') ? '🗗 Thu Gọn' : '⛶ Phóng To';
+      const isExp = wrap?.classList.contains('expanded');
+      e.target.textContent = isExp ? '🗗' : '⛶';
+      e.target.title = isExp ? 'Thu gọn' : 'Phóng to';
       window.dispatchEvent(new Event('resize'));
+    });
+
+    document.getElementById('btn-catan-reopen-modal')?.addEventListener('click', () => {
+      this.activeAutoPromptKey = null;
+      this.checkAutoModals(this.gameState, this.getMyPlayerIndex());
     });
 
     // Robber vs Pirate switch
@@ -1430,8 +1453,8 @@ export class CatanGameView {
     };
     topPlayersEl?.addEventListener('click', onTopPlayersClick);
 
-    // Delegated Floating Left Dock (Resources -> Quick Bank Trade, Dev Trigger -> Open Dev Popover)
-    const floatingHand = document.getElementById('catan-floating-hand');
+    // Delegated Resources Bar (Resources -> Quick Bank Trade, Dev Trigger -> Open Dev Popover)
+    const resourcesBar = document.getElementById('catan-resources-bar');
     const onHandClick = (e) => {
       if (e.target.closest('#btn-catan-toggle-dev')) {
         this.devMenuOpen = !this.devMenuOpen;
@@ -1444,7 +1467,7 @@ export class CatanGameView {
         this.openUnifiedTradeModal('bank', resPill.dataset.quickRes);
       }
     };
-    floatingHand?.addEventListener('click', onHandClick);
+    resourcesBar?.addEventListener('click', onHandClick);
 
     // Delegated Dev Popover click
     const devPop = document.getElementById('catan-dev-popover');
@@ -1575,6 +1598,11 @@ export class CatanGameView {
       Router.navigate('online_lobby', { roomCode: data.room.room_code, mode: 'lobby' });
     };
 
+    const onActionError = (data) => {
+      document.getElementById('catan-dice-tray')?.classList.remove('rolling');
+      if (data?.message) Toast.error(data.message);
+    };
+
     const onPlayerDisconnected = (data) => Toast.error(`${data.name} bị mất kết nối!`);
     const onPlayerConnected = (data) => Toast.info(`${data.name} đã kết nối lại.`);
 
@@ -1584,6 +1612,7 @@ export class CatanGameView {
     ApiService.on('rematch_declined', onRematchDeclined);
     ApiService.on('room_game_changed', onRoomGameChanged);
     ApiService.on('room_returned_to_lobby', onRoomReturnedToLobby);
+    ApiService.on('action_error', onActionError);
     ApiService.on('player_disconnected', onPlayerDisconnected);
     ApiService.on('player_connected', onPlayerConnected);
 
@@ -1592,7 +1621,7 @@ export class CatanGameView {
       diceTray?.removeEventListener('pointermove', onDicePointerMove);
       diceTray?.removeEventListener('pointerup', onDicePointerUp);
       topPlayersEl?.removeEventListener('click', onTopPlayersClick);
-      floatingHand?.removeEventListener('click', onHandClick);
+      resourcesBar?.removeEventListener('click', onHandClick);
       devPop?.removeEventListener('click', onDevPopClick);
       bottomWrap?.removeEventListener('click', onBottomWrapClick);
       tradeHost?.removeEventListener('click', onTradeClick);
@@ -1602,6 +1631,7 @@ export class CatanGameView {
       ApiService.off('rematch_declined', onRematchDeclined);
       ApiService.off('room_game_changed', onRoomGameChanged);
       ApiService.off('room_returned_to_lobby', onRoomReturnedToLobby);
+      ApiService.off('action_error', onActionError);
       ApiService.off('player_disconnected', onPlayerDisconnected);
       ApiService.off('player_connected', onPlayerConnected);
       if (this.board3d) {
