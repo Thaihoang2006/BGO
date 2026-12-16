@@ -115,38 +115,39 @@ export class GemKingdomView {
           <div class="turn-text" id="gk-turn-text">Đang tải bàn cờ...</div>
         </div>
 
-        <!-- Main Layout: Board + Sidebar -->
+        <!-- Main Layout: Board (Nobles + Cards) | Sticky Sidebar (Bank + Players) -->
         <div class="gk-game-layout">
           <div class="gk-board-area">
             <!-- Nobles Row -->
-            <div style="margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 700; color: var(--color-dusty-rose); text-transform: uppercase;">
-              👑 Các Thẻ Quý Tộc (+3 Điểm)
+            <div class="gk-section-title">
+              <span>👑 Quý Tộc Thăm Viếng</span>
+              <span class="gk-section-hint">Tự động nhận +3⭐ khi đủ thẻ giảm giá</span>
             </div>
             <div class="nobles-row" id="gk-nobles-row"></div>
 
             <!-- Development Cards 3 Levels -->
-            <div style="margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 700; color: var(--color-dusty-rose); text-transform: uppercase;">
-              🃏 Thẻ Tinh Luyện (Lật Ngửa 12 Thẻ)
+            <div class="gk-section-title">
+              <span>🃏 Thẻ Tinh Luyện</span>
+              <span class="gk-section-hint">Chạm thẻ để Mua hoặc Dự trữ (+1 Vàng)</span>
             </div>
             <div class="cards-tiers-container" id="gk-cards-tiers"></div>
+          </div>
 
+          <!-- Sticky Right Column: Bank Tokens + Players -->
+          <div class="gk-sidebar-col">
             <!-- Bank Tokens Section -->
             <div class="glass-panel bank-section">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                <span style="font-weight: 700; color: var(--color-cream); font-size: 1rem;">
-                  💎 Kho Đá Quý & Token Vàng
-                </span>
-                <span style="font-size: 0.8rem; color: var(--color-dusty-rose);">
-                  Nhấp vào các viên đá quý để chọn hành động lấy token
-                </span>
+              <div class="gk-bank-head">
+                <span>💎 Kho Đá Quý Chung</span>
+                <span class="gk-bank-sub">Chọn 3 màu khác hoặc 2 cùng màu (≥4)</span>
               </div>
               <div class="bank-tokens-grid" id="gk-bank-grid"></div>
               <div class="token-action-bar" id="gk-token-action-bar"></div>
             </div>
-          </div>
 
-          <!-- Players Sidebar -->
-          <div class="gk-sidebar" id="gk-players-sidebar"></div>
+            <!-- Players Sidebar -->
+            <div class="gk-sidebar" id="gk-players-sidebar"></div>
+          </div>
         </div>
       </div>
     `;
@@ -225,7 +226,7 @@ export class GemKingdomView {
     if (!row || !this.gameState.nobles) return;
 
     row.innerHTML = this.gameState.nobles.map(n => `
-      <div class="noble-tile">
+      <div class="noble-tile" title="${n.name} (+${n.points} điểm)">
         <img class="noble-portrait-img" src="${getNobleImage(n.id)}" alt="${n.name}" loading="lazy">
         <div class="noble-overlay-scrim"></div>
         <div class="noble-header">
@@ -269,16 +270,18 @@ export class GemKingdomView {
               <div class="dev-card ${canAfford ? 'can-afford' : ''}" data-action="card_click" data-card-id="${card.id}" data-level="${lvl}">
                 <img class="dev-card-art" src="${imgUrl}" alt="Thẻ ${card.id}" loading="lazy">
                 <div class="dev-card-scrim"></div>
-                ${canAfford ? '<span class="dev-card-afford-tag">✓ Đủ mua</span>' : ''}
                 <div class="dev-card-header">
                   <span class="card-prestige">${card.points > 0 ? card.points : ''}</span>
                   <div class="card-bonus-gem gem-${card.gem}" title="Thưởng +1 ${GEM_NAMES_VI[card.gem] || card.gem}">${GEM_SVGS[card.gem] || ''}</div>
                 </div>
 
-                <div class="dev-card-costs">
-                  ${Object.entries(card.cost || {}).filter(([_, cost]) => cost > 0).map(([g, cost]) => `
-                    <div class="cost-pip gem-${g}" title="${GEM_NAMES_VI[g] || g}">${cost}</div>
-                  `).join('')}
+                <div class="dev-card-footer">
+                  <div class="dev-card-costs">
+                    ${Object.entries(card.cost || {}).filter(([_, cost]) => cost > 0).map(([g, cost]) => `
+                      <div class="cost-pip gem-${g}" title="${GEM_NAMES_VI[g] || g}">${cost}</div>
+                    `).join('')}
+                  </div>
+                  ${canAfford ? '<span class="dev-card-afford-tag">✓ Mua</span>' : ''}
                 </div>
               </div>
             `;
@@ -315,20 +318,22 @@ export class GemKingdomView {
     // Action bar for token taking
     if (!actionBar) return;
     if (this.selectedGems.length === 0) {
-      actionBar.innerHTML = `<span style="font-size: 0.85rem; color: var(--color-dusty-rose);">Chọn 3 viên khác màu hoặc 1 viên (có số lượng ≥ 4) để thực hiện hành động</span>`;
+      actionBar.innerHTML = `<span class="gk-bank-prompt">Chạm vào đá quý ở trên để chọn</span>`;
     } else if (this.selectedGems.length === 1) {
       const singleGem = this.selectedGems[0];
+      const gemName = GEM_NAMES_VI[singleGem] || singleGem;
       const canTakeTwo = bank[singleGem] >= 4;
       actionBar.innerHTML = `
-        <button class="btn btn-sunset btn-sm" id="btn-take-two" ${!canTakeTwo ? 'disabled style="opacity: 0.4;"' : ''}>
-          Lấy 2 Viên ${singleGem.toUpperCase()} ${!canTakeTwo ? '(Cần ≥ 4 viên trong kho)' : ''}
+        <button class="btn btn-sunset btn-sm" id="btn-take-two" ${!canTakeTwo ? 'disabled style="opacity: 0.45;"' : ''}>
+          Lấy 2 ${gemName} ${!canTakeTwo ? '(Cần ≥ 4)' : ''}
         </button>
         <button class="btn btn-ghost btn-sm" id="btn-clear-selection">Bỏ chọn</button>
       `;
     } else {
+      const names = this.selectedGems.map(g => GEM_NAMES_VI[g] || g).join(' + ');
       actionBar.innerHTML = `
         <button class="btn btn-primary btn-sm" id="btn-take-three">
-          Lấy ${this.selectedGems.length} Viên Đã Chọn (${this.selectedGems.join(', ')})
+          Lấy ${this.selectedGems.length} viên (${names})
         </button>
         <button class="btn btn-ghost btn-sm" id="btn-clear-selection">Bỏ chọn</button>
       `;
@@ -344,13 +349,18 @@ export class GemKingdomView {
 
     sidebar.innerHTML = players.map(p => {
       const isActive = p.player_index === currIdx && this.gameState.status === 'playing';
+      const isMe = !this.isLocal && AppState.playerIndex === p.player_index;
       const totalTokens = Object.values(p.tokens).reduce((a, b) => a + b, 0);
 
       return `
         <div class="player-panel ${isActive ? 'is-active-turn' : ''}">
           <div class="player-panel-header">
             <div class="player-name-points">
-              <h4>${p.name} ${p.player_index === 0 ? '<span style="font-size: 0.72rem; color: var(--color-sunset-orange);">(Đi trước)</span>' : ''}</h4>
+              <h4>
+                ${p.name}
+                ${isMe ? '<span class="gk-tag-me">Bạn</span>' : ''}
+                ${isActive ? '<span class="gk-tag-turn">Đang đi</span>' : ''}
+              </h4>
             </div>
             <div class="player-prestige-badge">
               ⭐ ${p.prestige_points}
@@ -360,18 +370,18 @@ export class GemKingdomView {
           <div class="player-resources-summary">
             <!-- Tokens -->
             <div class="resource-row">
-              <span class="resource-label">Tokens (${totalTokens}/10):</span>
+              <span class="resource-label">Đá (${totalTokens}/10):</span>
               ${Object.entries(p.tokens).filter(([_, qty]) => qty > 0).map(([g, qty]) => `
-                <div class="mini-gem-chip gem-${g}">${g === 'gold' ? '★ ' : ''}${qty}</div>
-              `).join('') || '<span style="font-size:0.75rem; color:var(--color-dusty-rose);">0</span>'}
+                <div class="mini-gem-chip is-token gem-${g}" title="Token ${GEM_NAMES_VI[g] || g}">${g === 'gold' ? '★' : ''}${qty}</div>
+              `).join('') || '<span class="gk-empty-res">Chưa có</span>'}
             </div>
 
             <!-- Permanent Bonuses (Discounts) -->
             <div class="resource-row">
               <span class="resource-label">Giảm giá:</span>
               ${Object.entries(p.bonuses).filter(([_, qty]) => qty > 0).map(([g, qty]) => `
-                <div class="mini-gem-chip gem-${g}">+${qty}</div>
-              `).join('') || '<span style="font-size:0.75rem; color:var(--color-dusty-rose);">0</span>'}
+                <div class="mini-gem-chip is-bonus gem-${g}" title="Giảm ${qty} ${GEM_NAMES_VI[g] || g}">+${qty}</div>
+              `).join('') || '<span class="gk-empty-res">0</span>'}
             </div>
 
             <!-- Nobles -->
@@ -718,8 +728,8 @@ export class GemKingdomView {
           ${Object.entries(player.tokens).filter(([_, qty]) => qty > 0).map(([g, qty]) => `
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 0.8rem; background: rgba(37, 22, 32, 0.7); border-radius: var(--radius-sm);">
               <div style="display: flex; align-items: center; gap: 0.5rem;">
-                <div class="gem-token gem-${g}" style="width:26px; height:26px; font-size: 0.7rem;"></div>
-                <span style="font-weight: 700; text-transform: uppercase;">${g} (${qty})</span>
+                <div class="gem-token gem-${g}" style="width:28px; height:28px; padding:4px;">${GEM_SVGS[g] || ''}</div>
+                <span style="font-weight: 700;">${GEM_NAMES_VI[g] || g} (${qty})</span>
               </div>
               <input type="number" class="discard-qty-input form-input" data-gem="${g}" min="0" max="${qty}" value="0" style="width: 70px; padding: 0.3rem 0.5rem; text-align: center;">
             </div>
