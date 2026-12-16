@@ -58,7 +58,7 @@ RULES_DATA = {
         "objective": "Trở thành thương gia đá quý danh giá nhất với việc tích lũy tối thiểu 15 điểm uy tín (Prestige Points) để kích hoạt vòng chung kết và giành chiến thắng chung cuộc.",
         "players": "2 đến 4 người chơi.",
         "setup": [
-            "35 Token đá quý chia làm 5 loại màu cơ bản (mỗi loại 7 viên cho 4 người, 5 viên cho 3 người, 4 viên cho 2 người): Ngọc lục bảo (Emerald - Xanh lá), Kim cương (Diamond - Trắng), Sapphire (Xanh dương), Mã não (Onyx - Đen), Ruby (Đỏ).",
+            "Token đá quý chia làm 5 loại màu cơ bản (mỗi loại 6 viên cho 2 người, 7 viên cho 3 người, 8 viên cho 4 người): Ngọc lục bảo (Emerald - Xanh lá), Kim cương (Diamond - Trắng), Sapphire (Xanh dương), Mã não (Onyx - Đen), Hồng ngọc / Ruby (Đỏ).",
             "5 Token Vàng (Gold / Wild) dùng để thay thế cho bất kỳ loại đá quý nào khi mua thẻ.",
             "90 Thẻ tinh luyện (Development Cards) chia làm 3 cấp độ: Cấp 1 (40 thẻ), Cấp 2 (30 thẻ), Cấp 3 (20 thẻ). Mỗi cấp độ được lật ngửa 4 thẻ trên bàn chơi (tổng cộng 12 thẻ mở).",
             "10 Thẻ Quý tộc (Nobles), xáo trộn và lật mở số lượng bằng Số người chơi + 1 (2 người lật 3 thẻ; 3 người lật 4 thẻ; 4 người lật 5 thẻ). Mỗi quý tộc mặc định thưởng 3 điểm uy tín."

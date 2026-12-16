@@ -24,7 +24,7 @@ def test_gem_kingdom_local_match():
     assert room.is_local is True
     assert room.game_type == "gem_kingdom"
     assert room.status == "playing"
-    assert room.game_state["bank"]["emerald"] == 4
+    assert room.game_state["bank"]["emerald"] == 6
     assert len(room.game_state["nobles"]) == 3
 
     # Turn 1: Alice takes 3 gems (ruby, sapphire, emerald)

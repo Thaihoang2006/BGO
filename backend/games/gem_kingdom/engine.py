@@ -17,11 +17,11 @@ class GemKingdomEngine(BaseGameEngine):
         if num_players < 2 or num_players > 4:
             raise ValueError("Gem Kingdom hỗ trợ từ 2 đến 4 người chơi")
 
-        # Bank tokens based on player count
-        # 2 players: 4 of each regular gem, 5 gold
-        # 3 players: 5 of each regular gem, 5 gold
-        # 4 players: 7 of each regular gem, 5 gold
-        reg_count = 4 if num_players == 2 else (5 if num_players == 3 else 7)
+        # Bank tokens based on player count (>4 regular gems in all modes)
+        # 2 players: 6 of each regular gem, 5 gold
+        # 3 players: 7 of each regular gem, 5 gold
+        # 4 players: 8 of each regular gem, 5 gold
+        reg_count = 6 if num_players == 2 else (7 if num_players == 3 else 8)
         bank = {g: reg_count for g in GEMS}
         bank["gold"] = 5
 

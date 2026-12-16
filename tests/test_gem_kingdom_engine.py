@@ -17,9 +17,9 @@ def test_initial_state(initial_state):
     assert initial_state["game_type"] == "gem_kingdom"
     assert initial_state["status"] == "playing"
     assert initial_state["current_player"] == 0
-    # 2 players: 4 of each regular gem, 5 gold
+    # 2 players: 6 of each regular gem, 5 gold
     for g in ["emerald", "diamond", "sapphire", "onyx", "ruby"]:
-        assert initial_state["bank"][g] == 4
+        assert initial_state["bank"][g] == 6
     assert initial_state["bank"]["gold"] == 5
     # 2 players: 3 nobles (2 + 1)
     assert len(initial_state["nobles"]) == 3
@@ -35,9 +35,9 @@ def test_take_three_gems(engine, initial_state):
     assert valid is True
 
     new_state, _ = engine.apply_action(initial_state, 0, action)
-    assert new_state["bank"]["ruby"] == 3
-    assert new_state["bank"]["sapphire"] == 3
-    assert new_state["bank"]["emerald"] == 3
+    assert new_state["bank"]["ruby"] == 5
+    assert new_state["bank"]["sapphire"] == 5
+    assert new_state["bank"]["emerald"] == 5
     assert new_state["players"][0]["tokens"]["ruby"] == 1
     assert new_state["players"][0]["tokens"]["sapphire"] == 1
     assert new_state["players"][0]["tokens"]["emerald"] == 1
@@ -54,17 +54,22 @@ def test_take_three_gems(engine, initial_state):
     assert valid is False
 
 def test_take_two_gems_rule_of_four(engine, initial_state):
-    # Bank has 4 emeralds -> taking 2 is allowed
+    # Bank has 6 emeralds -> taking 2 is allowed (leaves 4)
     action = {"type": "take_two_gems", "gem": "emerald"}
     valid, msg = engine.validate_action(initial_state, 0, action)
     assert valid is True
 
     state1, _ = engine.apply_action(initial_state, 0, action)
-    assert state1["bank"]["emerald"] == 2
+    assert state1["bank"]["emerald"] == 4
     assert state1["players"][0]["tokens"]["emerald"] == 2
 
+    # Bank still has 4 emeralds -> Player 1 taking 2 is allowed (leaves 2)
+    state2, _ = engine.apply_action(state1, 1, action)
+    assert state2["bank"]["emerald"] == 2
+    assert state2["players"][1]["tokens"]["emerald"] == 2
+
     # Now bank has 2 emeralds -> taking 2 emeralds is NOT allowed (< 4)
-    valid, msg = engine.validate_action(state1, 1, action)
+    valid, msg = engine.validate_action(state2, 0, action)
     assert valid is False
     assert "ít nhất 4 viên" in msg
 
